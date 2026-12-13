@@ -5,13 +5,9 @@ on:
     branches: [main]
 
 jobs:
-  deploy-dev:
-    name: Deploy to DEV
+  build:
+    name: Build once
     runs-on: ubuntu-latest
-    environment: dev
-    env:
-      ENVIRONMENT_NAME: dev
-      PORT: 3000
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -28,9 +24,104 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Save the build as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-bundle
+          path: |
+            src
+            public
+            package.json
+            package-lock.json
+            tsconfig.json
+            tsconfig.client.json
+
+  deploy-dev:
+    name: Deploy to DEV
+    needs: build
+    runs-on: ubuntu-latest
+    environment: dev
+    env:
+      ENVIRONMENT_NAME: dev
+      PORT: 3000
+    steps:
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          name: app-bundle
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Start app and smoke test
         run: |
           npm start &
           sleep 5
-          curl --fail http://localhost:3000/health
-          curl --fail "http://localhost:3000/add?a=2&b=3"
+          curl --fail -s http://localhost:3000/health | tee health.json
+          grep -q '"environment":"dev"' health.json
+          curl --fail -s "http://localhost:3000/add?a=2&b=3"
+
+  deploy-prelive:
+    name: Deploy to PRELIVE
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    environment: prelive
+    env:
+      ENVIRONMENT_NAME: prelive
+      PORT: 3000
+    steps:
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          name: app-bundle
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start app and smoke test
+        run: |
+          npm start &
+          sleep 5
+          curl --fail -s http://localhost:3000/health | tee health.json
+          grep -q '"environment":"prelive"' health.json
+          curl --fail -s "http://localhost:3000/add?a=2&b=3"
+
+  deploy-production:
+    name: Deploy to PRODUCTION
+    needs: deploy-prelive
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      ENVIRONMENT_NAME: production
+      PORT: 3000
+    steps:
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          name: app-bundle
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start app and smoke test
+        run: |
+          npm start &
+          sleep 5
+          curl --fail -s http://localhost:3000/health | tee health.json
+          grep -q '"environment":"production"' health.json
+          curl --fail -s "http://localhost:3000/add?a=2&b=3"
