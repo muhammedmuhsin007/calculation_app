@@ -18,6 +18,12 @@ app.get("/add", (req: Request, res: Response) => {
   res.json({ result: add(a, b) });
 });
 
+const ENVIRONMENT = process.env.ENVIRONMENT_NAME || "local";
+
+app.get("/health", (_req: Request, res: Response) => {
+  res.json({ status: "ok", environment: ENVIRONMENT });
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
