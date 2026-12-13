@@ -4,8 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "vitest run"
-  },
+  "build": "tsc -p tsconfig.client.json",
+  "test": "vitest run",
+  "start": "tsx src/server.ts"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
