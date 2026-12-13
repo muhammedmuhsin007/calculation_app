@@ -8,3 +8,7 @@ export function isValidNumber(value: unknown): value is string {
 export function add(a: string, b: string): number {
   return Number(a) + Number(b);
 }
+
+export function multiply(a: string, b: string): number {
+  return Number(a) * Number(b);
+}

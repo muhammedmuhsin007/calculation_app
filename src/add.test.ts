@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { add, isValidNumber } from "./add";
+import { add, multiply, isValidNumber } from "./add";
 
 describe("isValidNumber", () => {
   it("accepts plain, signed and decimal numbers", () => {
@@ -26,5 +26,24 @@ describe("add", () => {
 
   it("handles signs", () => {
     expect(add("-5", "+3")).toBe(-2);
+  });
+});
+
+describe("multiply", () => {
+  it("multiplies positive numbers", () => {
+    expect(multiply("2", "3")).toBe(6);
+  });
+
+  it("handles signs", () => {
+    expect(multiply("-4", "+3")).toBe(-12);
+    expect(multiply("-4", "-3")).toBe(12);
+  });
+
+  it("handles decimals", () => {
+    expect(multiply("2.5", "4")).toBe(10);
+  });
+
+  it("returns zero when one number is zero", () => {
+    expect(multiply("0", "99")).toBe(0);
   });
 });
